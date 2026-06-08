@@ -92,6 +92,40 @@ class WeatherParameters:
         self.params = kwargs
 
 
+class VehicleControl:
+    """A control command, mirroring ``carla.VehicleControl``."""
+
+    def __init__(self, throttle: float = 0.0, steer: float = 0.0, brake: float = 0.0):
+        self.throttle = throttle
+        self.steer = steer
+        self.brake = brake
+
+
+class WheelPhysicsControl:
+    """One wheel's physics, mirroring ``carla.WheelPhysicsControl``.
+
+    ``position`` follows CARLA's convention of centimetres in world space.
+    """
+
+    def __init__(self, position: Optional[Vector3D] = None, max_steer_angle: float = 0.0):
+        self.position = position or Vector3D()
+        self.max_steer_angle = max_steer_angle
+
+
+class VehiclePhysicsControl:
+    """Vehicle physics, mirroring the subset the dynamics recorder reads."""
+
+    def __init__(
+        self,
+        mass: float = 1500.0,
+        center_of_mass: Optional[Vector3D] = None,
+        wheels: Optional[list] = None,
+    ):
+        self.mass = mass
+        self.center_of_mass = center_of_mass or Vector3D()
+        self.wheels = wheels or []
+
+
 class Blueprint:
     """A spawnable blueprint, mirroring ``carla.ActorBlueprint``."""
 
@@ -136,9 +170,26 @@ class Actor:
         self.controller_started = False
         self.go_to: Optional[Location] = None
         self.max_speed: Optional[float] = None
+        # Physics state read by the dynamics recorder; tests set these directly.
+        self.velocity = Vector3D()
+        self.angular_velocity = Vector3D()
+        self.control = VehicleControl()
+        self.physics_control: Optional["VehiclePhysicsControl"] = None
 
     def get_transform(self) -> Transform:
         return self._transform
+
+    def get_velocity(self) -> Vector3D:
+        return self.velocity
+
+    def get_angular_velocity(self) -> Vector3D:
+        return self.angular_velocity
+
+    def get_control(self) -> "VehicleControl":
+        return self.control
+
+    def get_physics_control(self) -> Optional["VehiclePhysicsControl"]:
+        return self.physics_control
 
     def set_autopilot(self, enabled: bool) -> None:
         self.autopilot = enabled
@@ -328,6 +379,9 @@ def build_module() -> ModuleType:
         "Rotation",
         "Transform",
         "WeatherParameters",
+        "VehicleControl",
+        "WheelPhysicsControl",
+        "VehiclePhysicsControl",
         "Client",
         "World",
         "TrafficManager",
