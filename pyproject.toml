@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "carlamcp"
+version = "0.1.0"
+description = "Natural language to executable CARLA driving scenarios, via the Model Context Protocol."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+keywords = ["carla", "mcp", "autonomous-driving", "simulation", "llm"]
+dependencies = [
+    "mcp[cli]",
+    "pydantic>=2.0",
+]
+
+[project.optional-dependencies]
+# The CARLA binding is optional so the package installs (and tests run) without
+# a simulator. Install it on machines that talk to a live CARLA server.
+carla = ["carla==0.9.15"]
+dev = ["pytest>=7.0"]
+
+[project.scripts]
+carlamcp = "carlamcp.server:main"
+
+[tool.setuptools.packages.find]
+include = ["carlamcp*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

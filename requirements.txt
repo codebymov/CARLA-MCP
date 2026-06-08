@@ -1,0 +1,12 @@
+# Runtime dependencies. Canonical source is pyproject.toml; this file mirrors it
+# for `pip install -r requirements.txt` workflows.
+#
+#   Editable install (recommended):   pip install -e ".[dev]"
+#   With the CARLA binding:           pip install -e ".[carla,dev]"
+
+mcp[cli]
+pydantic>=2.0
+
+# The CARLA Python binding only works against a running simulator and is kept
+# optional so the package installs and the test suite runs without it.
+# carla==0.9.15
